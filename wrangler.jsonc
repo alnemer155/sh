@@ -4,6 +4,7 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-11-10",
   "compatibility_flags": ["nodejs_compat"],
+  "ai": { "binding": "AI", "remote": true },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "kv_namespaces": [{ "binding": "POEMS", "id": "b5b523f0579648f8b222e73692458570" }]
 }
