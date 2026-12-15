@@ -14,6 +14,6 @@
 1. أنشئ مساحة KV: `npx wrangler kv namespace create POEMS`.
 2. ضع قيمة `id` التي يعرضها الأمر في `wrangler.jsonc` بدلاً من النص الإرشادي، مع إبقاء binding باسم `POEMS`.
 3. شغّل Ollama في جهاز يمكن لوظائف Cloudflare الوصول إليه، واضبط `OLLAMA_URL` و`OLLAMA_MODEL` في بيئة Worker.
-4. شغّل `npm run deploy`، أو اربط أوامر البناء والنشر نفسها في Cloudflare.
+4. في إعدادات بناء Cloudflare، اجعل Build command هو `npm run cf-build`، واترك Deploy command على `npx wrangler deploy`. لا تستخدم `npm run build` لبناء Cloudflare؛ هذا الأمر مخصص لبناء Next.js العادي. محلياً يمكنك تشغيل `npm run deploy`.
 
 يخزّن KV روابط القصائد بصلاحية 1800 ثانية (30 دقيقة). النموذج يعمل محلياً عند التشغيل على الكمبيوتر؛ رابط `127.0.0.1` لن يعمل بعد النشر على Cloudflare، إذ يلزم توفير عنوان Ollama يمكن للخادم الوصول إليه. تُضاف وصلات الكشيدة بصرياً للحروف المحددة فقط: ف، ب، ت، ق، ض، ص، س، ش، ن.
