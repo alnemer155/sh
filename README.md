@@ -12,7 +12,7 @@
 ## النشر على Cloudflare
 
 1. أنشئ مساحة KV: `npx wrangler kv namespace create POEMS`.
-2. ضع قيمة `id` التي يعرضها الأمر في `wrangler.jsonc` بدلاً من النص الإرشادي، مع إبقاء binding باسم `POEMS`.
+2. ضع قيمة `id` التي يعرضها الأمر في `wrangler.jsonc` مع إبقاء binding باسم `POEMS` (المعرّف الحالي مضبوط مسبقاً في الملف).
 3. شغّل Ollama في جهاز يمكن لوظائف Cloudflare الوصول إليه، واضبط `OLLAMA_URL` و`OLLAMA_MODEL` في بيئة Worker.
 4. في إعدادات بناء Cloudflare، اجعل Build command هو `npm run cf-build`، واترك Deploy command على `npx wrangler deploy`. لا تستخدم `npm run build` لبناء Cloudflare؛ هذا الأمر مخصص لبناء Next.js العادي. محلياً يمكنك تشغيل `npm run deploy`.
 

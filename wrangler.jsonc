@@ -1,9 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "shi3ri",
+  "name": "sh",
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-11-10",
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "kv_namespaces": [{ "binding": "POEMS", "id": "replace-with-your-kv-namespace-id" }]
+  "kv_namespaces": [{ "binding": "POEMS", "id": "b5b523f0579648f8b222e73692458570" }]
 }
