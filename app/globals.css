@@ -17,3 +17,16 @@
 .send-button{margin-inline-start:auto;border-radius:50%;width:42px;height:42px}
 @media(max-width:560px){.composer{min-height:300px;border-radius:30px;padding:21px 19px 15px}.composer textarea{min-height:195px}.composer-bottom{align-items:center}}
 
+
+/* Airy, poetic presentation */
+.poem-card{background:transparent;border:0;box-shadow:none;border-radius:0;padding:38px 28px 26px;position:relative}
+.poem-card:before{content:'';position:absolute;inset:5px 0 auto;left:50%;transform:translateX(-50%);width:46px;height:1px;background:#c9b69e}
+.poem-ornament{font-size:18px;margin-bottom:13px;color:#b29474}
+.poem-card h2{font-size:clamp(32px,5vw,42px);font-weight:400;margin:13px 0 30px;letter-spacing:.01em}
+.poem-lines{gap:17px;margin:0 auto;max-width:760px}
+.poem-lines p{font-size:clamp(20px,3.1vw,29px);line-height:2.05;font-weight:300;color:#51483f}
+.poem-lines-short p{font-size:clamp(25px,4vw,36px);line-height:1.9}
+.poem-actions{margin-top:31px;padding-top:17px;border-top-color:#e7dfd4}
+.again{margin-top:24px}
+
+
