@@ -4,7 +4,6 @@ import { FormEvent, useEffect, useState } from 'react';
 import { shapeVerse } from './poem';
 
 type Poem = { title: string; verses: string[] };
-const moods = ['غزلي', 'فصيح', 'عامي', 'أدبي', 'شوق', 'أمل'];
 const waiting = [
   'دقايق يا شاعرنا… نرتّب لك الكلام اللي يشبهك',
   'خلّ القصيدة تاخذ نفسَها… الحلو ما يستعجل',
@@ -17,7 +16,6 @@ const waiting = [
 
 export default function Home() {
   const [prompt, setPrompt] = useState('');
-  const [mood, setMood] = useState('غزلي');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(waiting[0]);
   const [poem, setPoem] = useState<Poem | null>(null);
@@ -37,7 +35,7 @@ export default function Home() {
     if (!prompt.trim() || loading) return;
     setPoem(null); setRedirect(''); setError(''); setLoading(true); setShared(false);
     try {
-      const response = await fetch('/api/poem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, mood }) });
+      const response = await fetch('/api/poem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'تعذّر إكمال القصيدة. حاول مرة أخرى.');
       if (data.kind === 'redirect' && typeof data.message === 'string') setRedirect(data.message);
@@ -81,20 +79,20 @@ export default function Home() {
 
   return <main className="page-shell">
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
-    <header className="brand"><span className="brand-mark">ش</span><span>شِعري</span></header>
+    <header className="brand" aria-label="شعري">شعري</header>
     <section className={`stage ${poem || redirect || loading ? 'stage-result' : ''}`}>
       {!poem && !redirect && !loading && <>
         <div className="intro"><span className="eyebrow"><i /> مساحةٌ للكلمات</span><h1>وش ودّك <em>نكتب لك؟</em></h1><p>قل لنا ما في خاطرك، ونصوغه لك قصيدة.</p></div>
         <form className="composer" onSubmit={writePoem}>
           <textarea value={prompt} onChange={e => setPrompt(e.target.value)} maxLength={500} placeholder="اكتب شعورك، حكايتك، أو حتى كلمة…" rows={3} aria-label="اكتب ما تريد أن تكون عنه القصيدة" />
-          <div className="composer-bottom"><div className="moods" aria-label="نوع القصيدة">{moods.map(item => <button type="button" onClick={() => setMood(item)} className={mood === item ? 'mood active' : 'mood'} key={item}>{item}</button>)}</div><div className="send-wrap"><span className="char-count">{prompt.length}/500</span><button className="send-button" type="submit" disabled={!prompt.trim()} aria-label="اكتب القصيدة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7" /></svg></button></div></div>
+          <div className="composer-bottom"><span className="char-count">{prompt.length}/500</span><button className="send-button" type="submit" disabled={!prompt.trim()} aria-label="اكتب القصيدة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7" /></svg></button></div>
         </form>
         {error && <p className="error-note">{error}</p>}
         <p className="hint">قصيدةٌ صغيرة، قد تقول أشياء كثيرة.</p>
       </>}
       {loading && <div className="waiting" role="status"><div className="ink-loader"><span /><span /><span /></div><p key={message}>{message}</p><small>نكتبها لك بعناية</small></div>}
       {redirect && <article className="poem-card redirect-card"><div className="poem-ornament">✳</div><span className="poem-kicker">مساحةٌ للشعر</span><p className="redirect-message">{redirect}</p><button className="again" onClick={() => { setRedirect(''); setPrompt(''); }}>جرّب فكرةً شعرية <span>↶</span></button></article>}
-      {poem && <article className="poem-card"><div className="poem-ornament">✳</div><span className="poem-kicker">{mood} · كُتبت لك</span><h2>{poem.title}</h2><div className="poem-lines">{poem.verses.map((line, i) => <p key={i}>{shapeVerse(line, i)}</p>)}</div><div className="poem-actions"><button onClick={downloadPoem} aria-label="تحميل القصيدة كصورة" title="تحميل صورة"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3" /></svg><span>صورة</span></button><button onClick={copyPoem} aria-label="نسخ القصيدة" title="نسخ"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg><span>{copied ? 'نُسخت' : 'نسخ'}</span></button><button onClick={publishPoem} aria-label="نشر القصيدة لمدة 30 دقيقة" title="نشر"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4" /></svg><span>{shared ? 'نُسخ الرابط · 30 د' : 'نشر'}</span></button></div>{error && <p className="error-note">{error}</p>}<button className="again" onClick={() => { setPoem(null); setPrompt(''); setError(''); }}>اكتب قصيدة أخرى <span>↶</span></button></article>}
+      {poem && <article className="poem-card"><div className="poem-ornament">✳</div><span className="poem-kicker">كُتبت لك</span><h2>{poem.title}</h2><div className="poem-lines">{poem.verses.map((line, i) => <p key={i}>{shapeVerse(line, i)}</p>)}</div><div className="poem-actions"><button onClick={downloadPoem} aria-label="تحميل القصيدة كصورة" title="تحميل صورة"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3" /></svg><span>صورة</span></button><button onClick={copyPoem} aria-label="نسخ القصيدة" title="نسخ"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg><span>{copied ? 'نُسخت' : 'نسخ'}</span></button><button onClick={publishPoem} aria-label="نشر القصيدة لمدة 30 دقيقة" title="نشر"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4" /></svg><span>{shared ? 'نُسخ الرابط · 30 د' : 'نشر'}</span></button></div>{error && <p className="error-note">{error}</p>}<button className="again" onClick={() => { setPoem(null); setPrompt(''); setError(''); }}>اكتب قصيدة أخرى <span>↶</span></button></article>}
     </section>
     <footer className="footer"><span>حروفٌ من القلب، إليك.</span><span className="footer-flower">✳</span></footer>
   </main>;

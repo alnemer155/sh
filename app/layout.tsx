@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'شِعري — للكلمات التي تشبهك',
+  title: 'شعري',
   description: 'قصيدة عربية تُكتب على مقاس شعورك.',
 };
 

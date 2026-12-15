@@ -9,3 +9,11 @@
 
 .redirect-message{max-width:480px;margin:18px auto 8px;color:#5f554a;font-size:19px;line-height:1.9;font-weight:300}
 
+
+/* Tall, softly rounded single-field composer */
+.composer{width:min(100%,430px);min-height:330px;border-radius:34px;padding:24px 25px 18px;display:flex;flex-direction:column}
+.composer textarea{flex:1;min-height:220px}
+.composer-bottom{margin-top:12px;padding-top:14px;border-top:1px solid #f0ece7;justify-content:flex-start;gap:14px}
+.send-button{margin-inline-start:auto;border-radius:50%;width:42px;height:42px}
+@media(max-width:560px){.composer{min-height:300px;border-radius:30px;padding:21px 19px 15px}.composer textarea{min-height:195px}.composer-bottom{align-items:center}}
+
