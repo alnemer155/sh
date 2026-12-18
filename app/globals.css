@@ -29,3 +29,14 @@
 .again{margin-top:24px}
 
 
+
+/* Composer matches the compact horizontal reference */
+.composer{width:min(100%,760px);min-height:56px;height:56px;border-radius:999px;padding:5px 7px 5px 12px;display:flex;flex-direction:row;align-items:center;gap:8px}
+.composer textarea{flex:1;min-height:42px;height:42px;padding:8px 12px;font-size:16px;line-height:1.5;resize:none;overflow:hidden;white-space:nowrap}
+.composer-bottom{margin:0;padding:0;border:0;flex:0 0 auto}
+.send-button{margin:0;width:40px;height:40px;border-radius:50%;background:transparent;color:#918574;border:1px solid #eee8df}
+.send-button:hover:not(:disabled){background:#f3eee7;color:#594b3d;transform:none}
+.send-button:disabled{opacity:.62}
+.char-count{display:none}
+@media(max-width:560px){.composer{width:100%;height:54px;min-height:54px;padding:5px 6px}.composer textarea{height:40px;min-height:40px;font-size:15px}.send-button{width:38px;height:38px}}
+
