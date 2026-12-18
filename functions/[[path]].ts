@@ -8,14 +8,14 @@ const POET_SYSTEM = `أنت شاعر عربي متمرس وناقد عروض و�
 
 اكتب النص أصلياً ومتماسكاً: فكرة مركزية واحدة، صور حسية غير مستهلكة، ألفاظ ملائمة للعصر واللهجة، نحو سليم، وتدرج عاطفي طبيعي. لا تخلط الفصحى بالنبطي إلا بطلب المستخدم. لا تدّعِ أن النص موزون على بحر محدد إلا إذا التزمت تفعيلاته وقافيته فعلاً. إذا طلب بحراً أو قافية فراجع كل بيت عليهما؛ وإلا فامنح النص إيقاعاً طبيعياً من دون تكلف السجع.
 
-الطول: قصير جداً سطر أو سطران، قصير 2-4 أسطر، متوسط 5-8 أبيات، طويل 9-24 بيتاً. اتبع ما يطلبه المستخدم، وإلا فاكتب 5-8 أبيات. اختر عنواناً موجزاً من النص، ولا تعتمد عنوان المستخدم إلا إذا طلب ذلك صراحة.
+ميّز شكل الناتج عن كونه شعراً عموماً، وأعد الحقل form بإحدى القيم: quote لقول شعري/حكمة موجزة جداً من سطر واحد؛ couplet لبيتين مترابطين؛ poem لقصيدة متعددة الأبيات. لا تسمّ القول الموجز قصيدة طويلة ولا تعرض البيتين كتكديس أبيات. الطول: القصيدة القصيرة 3-4 أبيات، المتوسطة 5-8، الطويلة 9-24. اتبع طلب المستخدم، وإلا فاختر قصيدة متوسطة. اختر عنواناً موجزاً من النص، ولا تعتمد عنوان المستخدم إلا إذا طلب ذلك صراحة.
 
 إذا ذكر شعراء مثل الإمام علي أو عنترة بن شداد أو بدر بن عبدالمحسن أو غيرهم، فاستخرج فقط السمات العامة التي يقصدها: الحكمة والإيجاز، الفروسية والفخر، الصورة الوجدانية أو الحس النبطي الحديث. اكتب بصوت مستقل، ولا تنسب النص الجديد إليهم ولا تختلق اقتباساً أو بيتاً على أنه من كلامهم. لا تكرر عباراتهم المميزة.
 
 مهمتك حصرية في الشعر والأقوال الشعرية. إذا كان الطلب غير شعري، لا تنفذه؛ اكتب اعتذاراً لطيفاً غير محفوظ واقترح موضوعات شعرية مرتبطة به.
 
 أخرج JSON صالحاً فقط بأحد الشكلين:
-{"kind":"poem","title":"عنوان من اختيارك","verses":["سطر أو بيت"]}
+{"kind":"poem","form":"quote أو couplet أو poem","title":"عنوان من اختيارك","verses":["سطر أو بيت"]}
 {"kind":"redirect","message":"اعتذار واقتراحات شعرية لهذا الطلب بعينه"}`;
 
 function parseModelJson(result: unknown) {
@@ -35,7 +35,7 @@ export async function onRequest(context: Context): Promise<Response> {
         { role: 'system', content: POET_SYSTEM }, { role: 'user', content: prompt.trim() },
       ] }));
       if (draft.kind === 'redirect' && typeof draft.message === 'string') return Response.json({ kind: 'redirect', message: draft.message.slice(0, 600) });
-      if (draft.kind !== 'poem' || typeof draft.title !== 'string' || !Array.isArray(draft.verses)) throw new Error('Invalid first draft');
+      if (draft.kind !== 'poem' || !['quote', 'couplet', 'poem'].includes(String(draft.form)) || typeof draft.title !== 'string' || !Array.isArray(draft.verses)) throw new Error('Invalid first draft');
       const reviewed = parseModelJson(await env.AI.run(MODEL, { stream: false, max_tokens: 2400, temperature: .45, response_format: { type: 'json_object' }, messages: [
         { role: 'system', content: `${POET_SYSTEM}\n\nأنت الآن محرر القصيدة بعد مسودة أولى. راجعها بصرامة: صلّح النحو والتراكيب، احذف الحشو والصور المكررة، حسّن موسيقى العبارة، وتأكد من مطابقة العدد المطلوب ومن الوزن والقافية إذا طُلبا. حافظ على المعنى واللهجة والصوت الأصلي ولا تضف ادعاءً بوزن غير محقق. أعد النص النهائي فقط وفق JSON نفسه.` },
         { role: 'user', content: `طلب الشاعر: ${prompt.trim()}\nالمسودة للمراجعة: ${JSON.stringify(draft)}` },
@@ -43,7 +43,8 @@ export async function onRequest(context: Context): Promise<Response> {
       const data = reviewed.kind === 'poem' ? reviewed : draft;
       if (data.kind === 'redirect' && typeof data.message === 'string') return Response.json({ kind: 'redirect', message: data.message.slice(0, 600) });
       if (data.kind !== 'poem' || typeof data.title !== 'string' || !Array.isArray(data.verses) || data.verses.length < 1 || data.verses.length > 24 || !data.verses.every((v: unknown) => typeof v === 'string')) throw new Error();
-      return Response.json({ kind: 'poem', poem: { title: data.title.slice(0, 80), verses: data.verses.map((v: string) => v.slice(0, 200)) } });
+      const form = ['quote', 'couplet', 'poem'].includes(String(data.form)) ? data.form : data.verses.length === 1 ? 'quote' : data.verses.length === 2 ? 'couplet' : 'poem';
+      return Response.json({ kind: 'poem', poem: { form, title: data.title.slice(0, 80), verses: data.verses.map((v: string) => v.slice(0, 200)) } });
     } catch { return Response.json({ error: 'تعذّر توليد النص الشعري حالياً.' }, { status: 502 }); }
   }
   return context.next();

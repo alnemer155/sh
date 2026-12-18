@@ -96,3 +96,20 @@ html,body{background:var(--page-bg);color:var(--ink)}
 .poem-kicker,.again{color:var(--subtle)}
 @media(prefers-color-scheme:dark){.page-shell{background:radial-gradient(ellipse at 50% 45%,#24211c 0%,#191815 65%,#151412 100%)}.composer{background:rgba(35,33,29,.72);border-color:#484136}.composer:focus-within{border-color:#806c50}.composer textarea{color:#eee6dc}.composer textarea::placeholder{color:#a69a89}.composer-bottom{border-color:#403a32}.send-button{color:#c9b18d}.poem-card{background:transparent;border-color:transparent}.poem-card:before{background:#927958}.poem-actions{border-top-color:#403a32}.footer{color:#8c8173}.intro h1{color:#eee6dc}.intro h1 em{color:#c5a27c}.intro>p,.hint{color:#b2a798}.eyebrow{color:#b5a58f}.eyebrow i{background:#c4a47d}}
 
+
+/* Distinct, quiet layouts for a saying, a couplet, and a full poem */
+.stage-result{width:min(100%,1100px);min-height:auto;padding:clamp(30px,8vh,90px) 20px 48px}
+.poem-card{width:100%;max-width:1000px;padding:26px 14px 22px;margin:0 auto;background:transparent;border:0;border-radius:0;box-shadow:none;text-align:center}
+.poem-card:before{display:none}
+.poem-kicker{display:block;font-size:14px;color:var(--subtle);margin-bottom:10px}
+.poem-card h2{font-size:clamp(30px,4vw,42px);font-weight:400;margin:0 0 24px;line-height:1.5;color:var(--poem-ink)}
+.poem-lines{max-width:920px;margin:0 auto;gap:0}
+.poem-lines p{font-size:clamp(22px,2.5vw,30px);font-weight:400;line-height:1.9;padding:6px 0;color:var(--verse-ink)}
+.poem-quote .poem-lines{max-width:760px}
+.poem-quote .poem-lines p{font-size:clamp(26px,3.2vw,36px);line-height:1.8}
+.poem-couplet .poem-lines{max-width:800px}
+.poem-couplet .poem-lines p{padding:12px 0;font-size:clamp(24px,2.8vw,33px)}
+.poem-poem .poem-lines p{padding:5px 0}
+.poem-card .again{margin-top:28px;box-shadow:none}
+@media(max-width:560px){.stage-result{padding:30px 14px}.poem-card{padding:18px 4px}.poem-card h2{font-size:30px;margin-bottom:18px}.poem-lines p{font-size:23px}.poem-quote .poem-lines p{font-size:27px}}
+
