@@ -1,5 +1,4 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { shapeVerse } from '../app/poem';
 
 type Poem = { form: 'quote' | 'couplet' | 'poem'; title: string; verses: string[] };
 type PoemResponse = { kind: 'poem'; poem: Poem } | { kind: 'redirect'; message: string } | { error: string };
@@ -31,7 +30,7 @@ export default function App() {
     {loading && <div className="waiting" role="status"><div className="ink-loader"><span/><span/><span/></div><p>{message}</p></div>}
     {error && !poem && <div className="waiting"><p>{error}</p><button className="again" onClick={reset}>عودة <span>↶</span></button></div>}
     {redirect && <article className="poem-card"><span className="poem-kicker">مساحةٌ للشعر</span><p className="redirect-message">{redirect}</p><button className="again" onClick={reset}>جرّب فكرةً شعرية</button></article>}
-    {poem && <article className={`poem-card poem-${poem.form}`} lang="ar" dir="rtl" aria-label={poem.form === 'quote' ? 'قول شعري' : poem.form === 'couplet' ? 'بيتان شعريان' : 'قصيدة'}><span className="poem-kicker">{poem.form === 'quote' ? 'قولٌ شعري' : poem.form === 'couplet' ? 'بيتان مترابطان' : 'قصيدة'}</span><h2>{poem.title}</h2><div className="poem-lines">{poem.verses.map((v, i) => <p key={i}>{shapeVerse(v)}</p>)}</div><button className="again" onClick={reset}>اكتب من جديد</button></article>}
+    {poem && <article className={`poem-card poem-${poem.form}`} lang="ar" dir="rtl" aria-label={poem.form === 'quote' ? 'قول شعري' : poem.form === 'couplet' ? 'بيتان شعريان' : 'قصيدة'}><span className="poem-kicker">{poem.form === 'quote' ? 'قولٌ شعري' : poem.form === 'couplet' ? 'بيتان مترابطان' : 'قصيدة'}</span><h2>{poem.title}</h2><div className="poem-lines">{poem.verses.map((v, i) => <p key={i}>{v}</p>)}</div><button className="again" onClick={reset}>اكتب من جديد</button></article>}
   </section><footer className="footer">حروفٌ من القلب، إليك.</footer></main>;
 }
 
