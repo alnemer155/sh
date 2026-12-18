@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import { createPoemPath, readPoemPath } from './poem-route';
 
 type Poem = { form: 'quote' | 'couplet' | 'poem'; title: string; verses: string[] };
 type PoemResponse = { kind: 'poem'; poem: Poem } | { kind: 'redirect'; message: string } | { error: string };
@@ -8,11 +9,40 @@ export default function App() {
   const [prompt, setPrompt] = useState('');
   const [poem, setPoem] = useState<Poem | null>(null);
   const [redirect, setRedirect] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => location.pathname.startsWith('/s-arab/'));
   const [message, setMessage] = useState(waiting[0]);
   const [error, setError] = useState('');
 
   useEffect(() => { if (!loading) return; const timer = window.setInterval(() => setMessage(waiting[Math.floor(Math.random() * waiting.length)]), 3000); return () => clearInterval(timer); }, [loading]);
+
+  useEffect(() => {
+    if (!location.pathname.startsWith('/s-arab/')) return;
+    let active = true;
+    readPoemPath(location.pathname).then(record => {
+      if (!active) return;
+      if (record) setPoem(record.poem);
+      else setError('انتهت صلاحية رابط النص أو أنه غير صالح.');
+    }).catch(() => { if (active) setError('انتهت صلاحية رابط النص أو أنه غير صالح.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (!location.pathname.startsWith('/s-arab/')) {
+        setPoem(null); setRedirect(''); setError(''); setPrompt(''); setLoading(false);
+        return;
+      }
+      setLoading(true); setError('');
+      readPoemPath(location.pathname).then(record => {
+        if (record) setPoem(record.poem);
+        else { setPoem(null); setError('انتهت صلاحية رابط النص أو أنه غير صالح.'); }
+      }).catch(() => { setPoem(null); setError('انتهت صلاحية رابط النص أو أنه غير صالح.'); })
+        .finally(() => setLoading(false));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   async function writePoem(e: FormEvent) {
     e.preventDefault(); if (!prompt.trim() || loading) return;
@@ -21,11 +51,17 @@ export default function App() {
       const r = await fetch('/api/poem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
       const data = await r.json() as PoemResponse; if (!r.ok) throw new Error('error' in data ? data.error : 'تعذّرت كتابة القصيدة.');
       if ('error' in data) throw new Error(data.error);
-      if (data.kind === 'redirect') setRedirect(data.message); else setPoem(data.poem);
+      if (data.kind === 'redirect') setRedirect(data.message);
+      else {
+        const path = await createPoemPath(data.poem);
+        history.pushState({}, '', path);
+        setPoem(data.poem);
+      }
     } catch (e) { setError(e instanceof Error ? e.message : 'تعذّر الاتصال.'); } finally { setLoading(false); }
   }
   const reset = () => { setPoem(null); setRedirect(''); setPrompt(''); setError(''); if (location.pathname !== '/') history.pushState({}, '', '/'); };
-  return <main className="page-shell"><header className="brand">شعري</header><section className={`stage ${poem || redirect || loading || error ? 'stage-result' : ''}`}>
+  const isHome = !poem && !redirect && !loading && !error;
+  return <main className={`page-shell${isHome ? ' home' : ''}`}><header className="brand">شعري</header><section className={`stage ${poem || redirect || loading || error ? 'stage-result' : ''}`}>
     {!poem && !redirect && !loading && !error && <><div className="intro"><h1>وشءء ودّكءء <em>نكتبءء لكءء؟</em></h1></div><form className="composer" onSubmit={writePoem}><textarea value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} enterKeyHint="send" maxLength={500} placeholder="اسأل، قُل، أو أَلْهِم…" rows={1} aria-label="اكتب طلباً شعرياً"/><div className="composer-bottom"><button className="send-button" disabled={!prompt.trim()} aria-label="إرسال"><svg viewBox="0 0 24 24"><path d="M12 19V5m-7 7 7-7 7 7"/></svg></button></div></form></>}
     {loading && <div className="waiting" role="status"><div className="ink-loader"><span/><span/><span/></div><p>{message}</p></div>}
     {error && !poem && <div className="waiting"><p>{error}</p><button className="again" onClick={reset}>عودة <span>↶</span></button></div>}
