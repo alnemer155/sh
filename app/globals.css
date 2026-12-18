@@ -60,3 +60,17 @@
 .footer{padding-top:14px}
 @media(max-width:560px){.stage-result{min-height:calc(100svh - 110px);padding:20px 0}.poem-card{padding:26px 8px 20px}.poem-card h2{font-size:31px;margin:10px 0 22px}.poem-lines{gap:10px}.poem-lines p{font-size:21px;line-height:1.9}}
 
+
+/* More legible framed reading layout */
+.stage-result{width:min(100%,1280px);min-height:calc(100svh - 145px);padding:48px clamp(8px,3vw,38px)}
+.poem-card{width:100%;max-width:1120px;margin:0 auto;padding:56px clamp(20px,6vw,84px) 40px;border:1px solid #e8dfd2;border-radius:30px;background:rgba(255,254,250,.48);position:relative}
+.poem-card:before{top:24px;width:54px;height:2px;background:#b99b78}
+.poem-ornament{margin:0 0 14px;font-size:22px}
+.poem-kicker{font-size:15px;color:#927856}
+.poem-card h2{font-size:clamp(38px,4.4vw,56px);font-weight:500;margin:12px 0 36px}
+.poem-lines{max-width:1030px;gap:0}
+.poem-lines p{font-size:clamp(25px,2.8vw,36px);font-weight:400;line-height:1.9;padding:12px 0;color:#39332d}
+.poem-lines-short p{font-size:clamp(31px,4vw,43px)}
+.poem-actions{margin-top:30px;padding-top:19px}
+@media(max-width:560px){.stage-result{padding:24px 0;min-height:calc(100svh - 110px)}.poem-card{padding:42px 16px 24px;border-radius:23px}.poem-card h2{font-size:34px;margin:9px 0 24px}.poem-lines p{font-size:23px;padding:8px 0;line-height:1.85}}
+
