@@ -113,3 +113,7 @@ html,body{background:var(--page-bg);color:var(--ink)}
 .poem-card .again{margin-top:28px;box-shadow:none}
 @media(max-width:560px){.stage-result{padding:30px 14px}.poem-card{padding:18px 4px}.poem-card h2{font-size:30px;margin-bottom:18px}.poem-lines p{font-size:23px}.poem-quote .poem-lines p{font-size:27px}}
 
+
+/* iOS Safari zooms fields below 16px on focus; keep the mobile composer at 16px */
+@media(max-width:560px){.composer textarea{font-size:16px;line-height:1.5}}
+
