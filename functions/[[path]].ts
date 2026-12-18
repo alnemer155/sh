@@ -18,6 +18,8 @@ const POET_SYSTEM = `أنت شاعر عربي متمرس وناقد عروض و�
 {"kind":"poem","form":"quote أو couplet أو poem","title":"عنوان من اختيارك","verses":["سطر أو بيت"]}
 {"kind":"redirect","message":"اعتذار واقتراحات شعرية لهذا الطلب بعينه"}`;
 
+const POET_PLANNER = `أنت مخطط فني متخصص بالشعر العربي. صنّف طلب المستخدم قبل الكتابة، ولا تكتب الأبيات في هذه المرحلة. حدد إن كان الطلب شعرياً؛ اختر form من quote (قول موجز)، couplet (بيتان)، poem (قصيدة). استنتج اللغة/اللهجة، الغرض والشعور، الطول، الإيقاع/البحر والقافية إن طلبها، والصورة أو الفكرة المحورية. إن ذكر المستخدم شاعراً تاريخياً أو متوفى وطلب محاكاته، حدد السمات الفنية المحددة التي يجب محاكاتها دون اقتباس أبيات. الإمام علي: حكمة مكثفة، مقابلة، زهد أو فخر بحسب الطلب. عنترة: فروسية وفخر ووجد وجزالة عمودية. بدر بن عبدالمحسن: صورة وجدانية حديثة وحس نبطي سعودي واقتصاد العبارة. للشاعر الحي اقتصر على صفات عامة. إن كان الطلب غير شعري، أنشئ اعتذاراً متجدداً واقتراحين شعريين مناسبين. أعد JSON فقط: {"kind":"poem","form":"quote|couplet|poem","dialect":"...","purpose":"...","mood":"...","length":"...","meter":"...","rhyme":"...","reference_style":"...","central_image":"..."} أو {"kind":"redirect","message":"اعتذار واقتراحات شعرية مخصصة"}.`;
+
 function parseModelJson(result: unknown) {
   const output = result as { response?: string; choices?: { message?: { content?: string } }[] };
   const text = output.response || output.choices?.[0]?.message?.content;
@@ -31,14 +33,19 @@ export async function onRequest(context: Context): Promise<Response> {
     try {
       const { prompt } = await request.json() as { prompt?: string };
       if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 500) return Response.json({ error: 'اكتب طلبك في 500 حرف أو أقل.' }, { status: 400 });
+      const plan = parseModelJson(await env.AI.run(MODEL, { stream: false, max_tokens: 700, temperature: .25, response_format: { type: 'json_object' }, messages: [
+        { role: 'system', content: POET_PLANNER }, { role: 'user', content: prompt.trim() },
+      ] }));
+      if (plan.kind === 'redirect' && typeof plan.message === 'string') return Response.json({ kind: 'redirect', message: plan.message.slice(0, 600) });
+      if (plan.kind !== 'poem' || !['quote', 'couplet', 'poem'].includes(String(plan.form))) throw new Error('Invalid poetry plan');
       const draft = parseModelJson(await env.AI.run(MODEL, { stream: false, max_tokens: 2400, temperature: .78, response_format: { type: 'json_object' }, messages: [
-        { role: 'system', content: POET_SYSTEM }, { role: 'user', content: prompt.trim() },
+        { role: 'system', content: POET_SYSTEM }, { role: 'user', content: `طلب المستخدم:\n${prompt.trim()}\n\nالخطة الفنية المعتمدة:\n${JSON.stringify(plan)}\nاكتب النص على أساس الطلب والخطة، ولا تعرض الخطة.` },
       ] }));
       if (draft.kind === 'redirect' && typeof draft.message === 'string') return Response.json({ kind: 'redirect', message: draft.message.slice(0, 600) });
       if (draft.kind !== 'poem' || !['quote', 'couplet', 'poem'].includes(String(draft.form)) || typeof draft.title !== 'string' || !Array.isArray(draft.verses)) throw new Error('Invalid first draft');
       const reviewed = parseModelJson(await env.AI.run(MODEL, { stream: false, max_tokens: 2400, temperature: .45, response_format: { type: 'json_object' }, messages: [
         { role: 'system', content: `${POET_SYSTEM}\n\nأنت الآن محرر القصيدة بعد مسودة أولى. راجعها بصرامة: صلّح النحو والتراكيب، احذف الحشو والصور المكررة، حسّن موسيقى العبارة، وتأكد من مطابقة العدد المطلوب ومن الوزن والقافية إذا طُلبا. حافظ على المعنى واللهجة والصوت الأصلي ولا تضف ادعاءً بوزن غير محقق. أعد النص النهائي فقط وفق JSON نفسه.` },
-        { role: 'user', content: `طلب الشاعر: ${prompt.trim()}\nالمسودة للمراجعة: ${JSON.stringify(draft)}` },
+        { role: 'user', content: `طلب الشاعر: ${prompt.trim()}\nالخطة الفنية: ${JSON.stringify(plan)}\nالمسودة للمراجعة: ${JSON.stringify(draft)}` },
       ] }));
       const data = reviewed.kind === 'poem' ? reviewed : draft;
       if (data.kind === 'redirect' && typeof data.message === 'string') return Response.json({ kind: 'redirect', message: data.message.slice(0, 600) });
