@@ -74,3 +74,14 @@
 .poem-actions{margin-top:30px;padding-top:19px}
 @media(max-width:560px){.stage-result{padding:24px 0;min-height:calc(100svh - 110px)}.poem-card{padding:42px 16px 24px;border-radius:23px}.poem-card h2{font-size:34px;margin:9px 0 24px}.poem-lines p{font-size:23px;padding:8px 0;line-height:1.85}}
 
+
+/* Open, quiet poem page: no card, shadow, or utility bar */
+.poem-card{max-width:1120px;border:0;border-radius:0;background:transparent;box-shadow:none;padding:54px clamp(20px,7vw,100px) 34px}
+.poem-card:before{display:none}
+.poem-kicker{font-size:17px;color:#9c805e}
+.poem-card h2{font-size:clamp(40px,5vw,62px);margin:12px 0 40px}
+.poem-lines{gap:0;max-width:1060px}
+.poem-lines p{font-size:clamp(27px,3vw,39px);line-height:2.05;padding:10px 0;font-weight:400}
+.again{margin-top:42px;color:#9a856c}
+@media(max-width:560px){.poem-card{padding:42px 8px 26px}.poem-card h2{font-size:38px;margin-bottom:26px}.poem-lines p{font-size:24px;line-height:1.95;padding:7px 0}}
+

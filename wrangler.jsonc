@@ -4,6 +4,5 @@
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2025-11-10",
   "compatibility_flags": ["nodejs_compat"],
-  "ai": { "binding": "AI", "remote": true },
-  "kv_namespaces": [{ "binding": "POEMS", "id": "b5b523f0579648f8b222e73692458570" }]
+  "ai": { "binding": "AI", "remote": true }
 }
