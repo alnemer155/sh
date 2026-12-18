@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { shapeVerse } from '../app/poem';
 
 type Poem = { title: string; verses: string[] };
+type PoemResponse = { kind: 'poem'; poem: Poem } | { kind: 'redirect'; message: string } | { error: string };
 const waiting = ['نُنصت لما بين سطورك…', 'نبحث عن كلماتٍ تشبه شعورك', 'نرتّب الحروف على مهل…', 'اقتربت قصيدتك'];
 
 export default function App() {
@@ -18,7 +19,7 @@ export default function App() {
   useEffect(() => {
     const match = location.pathname.match(/^\/s\/([a-z0-9]+)$/i);
     if (!match) return;
-    fetch(`/api/share/${match[1]}`).then(r => r.ok ? r.json() : Promise.reject()).then(d => setPoem(d.poem)).catch(() => setError('انتهت صلاحية هذه القصيدة أو لم تعد موجودة.'));
+    fetch(`/api/share/${match[1]}`).then(r => r.ok ? r.json() as Promise<{ poem: Poem }> : Promise.reject()).then(d => setPoem(d.poem)).catch(() => setError('انتهت صلاحية هذه القصيدة أو لم تعد موجودة.'));
   }, []);
 
   async function writePoem(e: FormEvent) {
@@ -26,7 +27,8 @@ export default function App() {
     setPoem(null); setRedirect(''); setError(''); setLoading(true); setShared(false);
     try {
       const r = await fetch('/api/poem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
-      const data = await r.json(); if (!r.ok) throw new Error(data.error || 'تعذّرت كتابة القصيدة.');
+      const data = await r.json() as PoemResponse; if (!r.ok) throw new Error('error' in data ? data.error : 'تعذّرت كتابة القصيدة.');
+      if ('error' in data) throw new Error(data.error);
       if (data.kind === 'redirect') setRedirect(data.message); else setPoem(data.poem);
     } catch (e) { setError(e instanceof Error ? e.message : 'تعذّر الاتصال.'); } finally { setLoading(false); }
   }
@@ -34,7 +36,7 @@ export default function App() {
   async function copy() { if (!poem) return; await navigator.clipboard.writeText(poemText); setCopied(true); setTimeout(() => setCopied(false), 1800); }
   async function publish() {
     if (!poem) return;
-    try { const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ poem }) }); const d = await r.json(); if (!r.ok) throw new Error(d.error); await navigator.clipboard.writeText(`${location.origin}/s/${d.id}`); setShared(true); }
+    try { const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ poem }) }); const d = await r.json() as { id?: string; error?: string }; if (!r.ok || !d.id) throw new Error(d.error || 'تعذّر نشر القصيدة.'); await navigator.clipboard.writeText(`${location.origin}/s/${d.id}`); setShared(true); }
     catch (e) { setError(e instanceof Error ? e.message : 'تعذّر نشر القصيدة.'); }
   }
   function download() {
