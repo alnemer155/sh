@@ -37,18 +37,23 @@ export async function createPoemPath(poem: PoemRouteData['poem']) {
 }
 
 export async function readPoemPath(pathname: string): Promise<PoemRouteData | null> {
-  const match = pathname.match(/^\/s-arab\/([a-f\d]{12})-([zp])([\w-]+)\/?$/i);
-  if (!match) return null;
-  const [, , marker, token] = match;
-  let bytes = fromBase64Url(token);
-  if (marker === 'z') {
-    if (!('DecompressionStream' in globalThis)) return null;
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
-    bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  try {
+    const match = pathname.match(/^\/s-arab\/([a-f\d]{12})-([zp])([\w-]+)\/?$/i);
+    if (!match) return null;
+    const [, , marker, token] = match;
+    let bytes = fromBase64Url(token);
+    if (marker === 'z') {
+      if (!('DecompressionStream' in globalThis)) return null;
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    const record = JSON.parse(new TextDecoder().decode(bytes)) as PoemRouteData;
+    if (record.v !== 1 || !Number.isFinite(record.createdAt) || Date.now() - record.createdAt >= LINK_LIFETIME || Date.now() < record.createdAt) return null;
+    if (!record.poem || !['quote', 'couplet', 'poem'].includes(record.poem.form) || typeof record.poem.title !== 'string' || !Array.isArray(record.poem.verses) || !record.poem.verses.every(line => typeof line === 'string')) return null;
+    return record;
+  } catch {
+    // Malformed, expired, or unsupported compressed links should resolve as invalid, never leak a browser exception.
+    return null;
   }
-  const record = JSON.parse(new TextDecoder().decode(bytes)) as PoemRouteData;
-  if (record.v !== 1 || !Number.isFinite(record.createdAt) || Date.now() - record.createdAt >= LINK_LIFETIME || Date.now() < record.createdAt) return null;
-  if (!record.poem || !['quote', 'couplet', 'poem'].includes(record.poem.form) || typeof record.poem.title !== 'string' || !Array.isArray(record.poem.verses) || !record.poem.verses.every(line => typeof line === 'string')) return null;
-  return record;
 }
 
