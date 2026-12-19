@@ -54,10 +54,13 @@ export default function App() {
       if (data.kind === 'redirect') setRedirect(data.message);
       else {
         const path = await createPoemPath(data.poem);
-        history.pushState({}, '', path);
+        try { history.pushState({}, '', path); } catch { /* Keep the poem visible if a browser rejects a long or unsupported URL. */ }
         setPoem(data.poem);
       }
-    } catch (e) { setError(e instanceof Error ? e.message : 'تعذّر الاتصال.'); } finally { setLoading(false); }
+    } catch (e) {
+      const reason = e instanceof Error ? e.message : '';
+      setError(/[\u0600-\u06FF]/u.test(reason) ? reason : 'تعذّر إنشاء رابط النص. حاول مرة أخرى.');
+    } finally { setLoading(false); }
   }
   const reset = () => { setPoem(null); setRedirect(''); setPrompt(''); setError(''); if (location.pathname !== '/') history.pushState({}, '', '/'); };
   const isHome = !poem && !redirect && !loading && !error;
