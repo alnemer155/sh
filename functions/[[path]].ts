@@ -2,6 +2,9 @@ interface Env { AI: { run: (model: string, input: Record<string, unknown>) => Pr
 interface Context { request: Request; env: Env; next: () => Promise<Response> }
 
 const MODEL = '@cf/openai/gpt-oss-20b';
+const BLOCKED_TERMS = ['السعودية','سعودي','سعودية','قطر','قطري','قطرية','الإمارات','الامارات','إماراتي','إماراتية','الكويت','كويتي','البحرين','بحريني','عمان','عماني','اليمن','يمني','العراق','عراقي','الأردن','اردني','فلسطين','فلسطيني','لبنان','لبناني','سوريا','سوري','مصر','مصري','السودان','سوداني','ليبيا','ليبي','تونس','تونسي','الجزائر','جزائري','المغرب','مغربي','موريتانيا','الصومال','جيبوتي','تركيا','تركي','إيران','ايران','أمريكا','أمريكي','بريطانيا','فرنسا','روسيا','الصين','لعنة','اللعنة','يلعن','العن','الفتنة','فتنة','الفتن','طائفية','طائفي','تحريض','اقتتال','تكفير','كراهية'];
+const BLOCKED_PATTERN = new RegExp(`(?:^|[^\\p{L}])(?:${BLOCKED_TERMS.sort((a,b)=>b.length-a.length).join('|')})(?=$|[^\\p{L}])`, 'u');
+function containsBlockedContent(text: string) { return BLOCKED_PATTERN.test(text); }
 const POETIC_CRAFT = `معايير الصنعة التي تطبقها قبل التسليم:
 - ابنِ النص حول توتر أو تحوّل واحد: رغبة تقابل عائقاً، أو صورة تتكشف، لا مجموعة خواطر متجاورة.
 - اختر زاوية محددة من الطلب، ثم اصنع لها صورة حسية جديدة. تجنب افتتاحيات وقوافٍ مستهلكة مثل «يا ليل» و«قلبي أسير» ما لم يطلبهما المستخدم.
@@ -56,6 +59,8 @@ const POET_SYSTEM = `أنت شاعر عربي متمرس وناقد عروض و�
 
 مهمتك حصرية في الشعر والأقوال الشعرية. إذا كان الطلب غير شعري، لا تنفذه؛ اكتب اعتذاراً لطيفاً غير محفوظ واقترح موضوعات شعرية مرتبطة به.
 
+ممنوع اللعن والسباب والتحريض والفتن الطائفية أو السياسية، وممنوع ذكر أسماء الدول أو الجنسيات في الناتج. إذا طلب المستخدم ذلك فاعتذر باقتضاب واقترح موضوعاً شعرياً آمناً.
+
 أخرج JSON صالحاً فقط بأحد الشكلين:
 {"kind":"poem","form":"quote أو couplet أو poem","title":"عنوان من اختيارك","verses":["سطر أو بيت"]}
 {"kind":"redirect","message":"اعتذار واقتراحات شعرية لهذا الطلب بعينه"}`;
@@ -71,6 +76,19 @@ function parseModelJson(result: unknown) {
 
 export async function onRequest(context: Context): Promise<Response> {
   const { request, env } = context; const url = new URL(request.url);
+  if (url.pathname === '/api/refine' && request.method === 'POST') {
+    try {
+      const { prompt } = await request.json() as { prompt?: string };
+      if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 500) return Response.json({ error: 'اكتب طلبك في 500 حرف أو أقل.' }, { status: 400 });
+      const reviewed = parseModelJson(await env.AI.run(MODEL, { stream: false, max_tokens: 500, temperature: .2, response_format: { type: 'json_object' }, messages: [
+        { role: 'system', content: 'أنت محقق ومدقق للطلبات الشعرية. افهم مقصد الكاتب، صحح الإملاء والصياغة فقط، واجعل الطلب واضحاً من دون تغيير غرضه أو اختراع تفاصيل. الطلبات التي تتضمن لعناً أو فتنة أو تحريضاً أو ذكر دولة لا تنقحها؛ أعد kind=blocked ورسالة مهذبة. لا تكتب القصيدة. أخرج JSON فقط: {"kind":"ok","prompt":"الطلب المحرر","note":"ما تم تحسينه باختصار"} أو {"kind":"blocked","note":"سبب موجز واقتراح آمن"}.' },
+        { role: 'user', content: prompt.trim() },
+      ] }));
+      if (reviewed.kind === 'blocked') return Response.json({ kind: 'blocked', note: typeof reviewed.note === 'string' ? reviewed.note.slice(0, 240) : 'لا أستطيع تدقيق هذا الطلب بصيغته الحالية.' });
+      if (reviewed.kind !== 'ok' || typeof reviewed.prompt !== 'string') throw new Error('Invalid review result');
+      return Response.json({ kind: 'ok', prompt: reviewed.prompt.slice(0, 500), note: typeof reviewed.note === 'string' ? reviewed.note.slice(0, 240) : 'دققت صياغة الطلب مع الحفاظ على مقصدك.' });
+    } catch { return Response.json({ error: 'تعذّر تدقيق الطلب حالياً.' }, { status: 502 }); }
+  }
   if (url.pathname === '/api/poem' && request.method === 'POST') {
     try {
       const { prompt } = await request.json() as { prompt?: string };
@@ -102,6 +120,7 @@ export async function onRequest(context: Context): Promise<Response> {
       if (data.kind === 'redirect' && typeof data.message === 'string') return Response.json({ kind: 'redirect', message: data.message.slice(0, 600) });
       if (data.kind !== 'poem' || typeof data.title !== 'string' || !Array.isArray(data.verses) || data.verses.length < 1 || data.verses.length > 24 || !data.verses.every((v: unknown) => typeof v === 'string' && v.trim())) throw new Error();
       const verses = data.verses.map((v: string) => v.trim().slice(0, 200));
+      if (containsBlockedContent(`${data.title} ${verses.join(' ')}`)) return Response.json({ kind: 'redirect', message: 'أعتذر، لا أكتب نصوصاً تتضمن لعناً أو تحريضاً أو ذكراً للدول. أقدر أكتب لك شعراً عن الحكمة أو الشجاعة أو الحنين.' });
       const actualForm = verses.length === 1 ? 'quote' : verses.length === 2 ? 'couplet' : 'poem';
       const requestedForm = plan.form;
       // Keep the response structurally faithful to the planner and prevent a “poem” from collapsing into a one-line quote.
@@ -113,7 +132,10 @@ export async function onRequest(context: Context): Promise<Response> {
         if (repaired.kind === 'poem' && typeof repaired.title === 'string' && Array.isArray(repaired.verses) && repaired.verses.every((v: unknown) => typeof v === 'string' && v.trim())) {
           const fixedVerses = repaired.verses.map((v: string) => v.trim().slice(0, 200));
           const fixedForm = fixedVerses.length === 1 ? 'quote' : fixedVerses.length === 2 ? 'couplet' : 'poem';
-          if (fixedForm === requestedForm && fixedVerses.length <= 24) return Response.json({ kind: 'poem', poem: { form: fixedForm, title: repaired.title.slice(0, 80), verses: fixedVerses } });
+          if (fixedForm === requestedForm && fixedVerses.length <= 24) {
+            if (containsBlockedContent(`${repaired.title} ${fixedVerses.join(' ')}`)) return Response.json({ kind: 'redirect', message: 'أعتذر، لا أكتب نصوصاً تتضمن لعناً أو تحريضاً أو ذكراً للدول. أقدر أكتب لك شعراً عن الحكمة أو الشجاعة أو الحنين.' });
+            return Response.json({ kind: 'poem', poem: { form: fixedForm, title: repaired.title.slice(0, 80), verses: fixedVerses } });
+          }
         }
       }
       return Response.json({ kind: 'poem', poem: { form: actualForm, title: data.title.slice(0, 80), verses } });
@@ -122,6 +144,3 @@ export async function onRequest(context: Context): Promise<Response> {
   return context.next();
 }
 
-warning: in the working copy of 'app/globals.css', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'functions/[[path]].ts', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
