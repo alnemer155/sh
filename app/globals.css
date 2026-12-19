@@ -24,9 +24,6 @@ button,textarea{font:inherit}
 .composer:focus-within{border-color:#ad9b83;box-shadow:none}
 .composer textarea{flex:1;min-height:42px;height:42px;padding:8px 12px;border:0;resize:none;overflow:hidden;white-space:nowrap;background:transparent;outline:0;color:var(--ink);font:400 16px/1.5 Qomra,"IBM Plex Sans Arabic",Arial,serif}
 .composer textarea::placeholder{color:#9d9489}
-.review-button{flex:0 0 auto;padding:7px 9px;border:0;border-inline-start:1px solid var(--line);background:transparent;color:var(--subtle);font:12px Qomra,"IBM Plex Sans Arabic",Arial,serif;white-space:nowrap;cursor:pointer}
-.review-button:disabled{opacity:.5;cursor:default}
-.review-note{margin:12px 0 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
 .composer-bottom{display:flex;align-items:center;flex:0 0 auto}
 .send-button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
 .send-button:hover:not(:disabled){color:var(--ink)}
@@ -60,6 +57,6 @@ button,textarea{font:inherit}
 .ink-loader span:nth-child(2){animation-delay:.18s}.ink-loader span:nth-child(3){animation-delay:.36s}
 @keyframes ink{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-6px);opacity:1}}
 @keyframes fade-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:560px){.page-shell{padding:22px 19px 19px}.brand{font-size:18px}.stage{transform:translateY(-16px)}.stage-result{min-height:calc(100svh - 100px);padding:26px 8px;transform:none}.intro{margin-bottom:24px}.intro>p{font-size:16px}.composer{height:56px;min-height:56px;padding:5px 6px}.composer textarea{height:42px;min-height:42px;font-size:16px}.review-button{font-size:11px;padding:7px 6px}.send-button{width:40px;height:40px}.poem-card h2{font-size:32px;margin-bottom:20px}.poem-lines p{font-size:23px;line-height:1.9;padding:6px 0}.poem-card.poem-quote .poem-lines p{font-size:27px}.poem-card.poem-couplet .poem-lines p{font-size:25px;padding:8px 0}.poem-card.poem-poem .poem-lines p{font-size:22px}.footer{font-size:12px}}
+@media(max-width:560px){.page-shell{padding:22px 19px 19px}.brand{font-size:18px}.stage{transform:translateY(-16px)}.stage-result{min-height:calc(100svh - 100px);padding:26px 8px;transform:none}.intro{margin-bottom:24px}.intro>p{font-size:16px}.composer{height:56px;min-height:56px;padding:5px 6px}.composer textarea{height:42px;min-height:42px;font-size:16px}.send-button{width:40px;height:40px}.poem-card h2{font-size:32px;margin-bottom:20px}.poem-lines p{font-size:23px;line-height:1.9;padding:6px 0}.poem-card.poem-quote .poem-lines p{font-size:27px}.poem-card.poem-couplet .poem-lines p{font-size:25px;padding:8px 0}.poem-card.poem-poem .poem-lines p{font-size:22px}.footer{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 
